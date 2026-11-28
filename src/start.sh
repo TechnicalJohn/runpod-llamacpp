@@ -126,5 +126,5 @@ until check_server_is_running; do
 done
 
 echo "start.sh: llama-server is up and running, delegating to the handler script."
-exit 0
-# python3 -u handler.py $1
+
+python3 -u handler.py $1
