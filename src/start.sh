@@ -67,73 +67,64 @@ LLAMA_ARG_MODELS_MAX=1
 
 # If $LLAMA_ARG_HF_REPO empty then set to Gemma4 26B
 if [ -n "$LLAMA_ARG_HF_REPO" ]; then
+    echo "start.sh: Using Model $LLAMA_ARG_HF_REPO"
+else
     echo "start.sh: HF Repo not specified, setting to default ggml-org/gemma-4-26B-A4B-it-GGUF:Q8_0"
     LLAMA_ARG_HF_REPO="ggml-org/gemma-4-26B-A4B-it-GGUF:Q8_0"
-else
-    echo "start.sh: Using Model $LLAMA_ARG_HF_REPO"
 fi
 
 # If $LLAMA_CACHE empty then set to runpod cache dir
 if [ -n "$LLAMA_CACHE" ]; then
+    echo "start.sh: Using cache dir: $LLAMA_CACHE"
+else
     echo "start.sh: Setting cache dir to runpod default: /runpod-volume/huggingface-cache/hub"
     LLAMA_CACHE="/runpod-volume/huggingface-cache/hub"
-else
-    echo "start.sh: Using cache dir: $LLAMA_CACHE"
 fi
 
 # If $LLAMA_ARG_CTX empty then set to maximum for default model
 if [ -n "$LLAMA_ARG_CTX" ]; then
+    echo "start.sh: Using cache dir: $LLAMA_CACHE"
+else
     echo "start.sh: Setting context to maximum 262144"
     LLAMA_ARG_CTX=262144
-else
-    echo "start.sh: Using cache dir: $LLAMA_CACHE"
 fi
-
-
 
 echo "start.sh: Running /app/llama-server"
 
 touch llama.server.log
 
 
-LD_LIBRARY_PATH=/app /app/llama-server --no-warmup 2>&1 | tee llama.server.log &
+LD_LIBRARY_PATH=/app /app/llama-server 2>&1 | tee llama.server.log &
 
 LLAMA_SERVER_PID=$! # store the process ID (PID) of the background command
 
 tries_so_far=0
+MAX_TRIES=60
 
 check_server_is_running() {
-    echo "start.sh: Checking if llama-server is done initializing..."
-    lcpp_status=$(curl -sSf http://localhost:3098/health 2>/dev/null | jq -r '.status')
+    # echo "start.sh: Checking if llama-server is done initializing... $tries_so_far"
+    lcpp_status=$(curl -s http://localhost:${LLAMA_ARG_PORT}/health | jq -r '.status // empty' 2>/dev/null )
+    # echo "start.sh: health status: $lcpp_status"
+    
+    [[ "$lcpp_status" == "ok" ]]
 
-    if [[ $lcpp_status == "ok" ]]; then
-        return 0 # stop waiting
-    else
-        return 1 # keep waiting
-    fi
-
-    tries_so_far=$((tries_so_far + 1))
-
-    if [ $tries_so_far -ge 60 ]; then
-        echo "start.sh: Error: llama-server did not start within 60 seconds."
-        exit 1
-    fi
-
-    # check if the process is still running
-    # if ! kill -0 $LLAMA_SERVER_PID 2>/dev/null; then
-    #     echo "start.sh: Error: llama-server process has exited unexpectedly."
-    #     exit 1
-    # fi
 }
 
 echo "start.sh: Waiting for llama-server to start..."
 
 # wait for the server to start
-while check_server_is_running; do
-    # we don't want to lose too much time, so we check very frequently
+until check_server_is_running; do
+    tries_so_far=$((tries_so_far + 1))
+    echo "start.sh: Checking if llama-server is done initializing... ${tries_so_far}/${MAX_TRIES}"
+
+    if [[ $tries_so_far -ge $MAX_TRIES ]]; then
+        echo "start.sh: ERROR: llama-server didn't start within ${{MAX_TRIES}}."
+        exit 1
+    fi
+
     sleep 1
 done
 
 echo "start.sh: llama-server is up and running, delegating to the handler script."
-
-python3 -u handler.py $1
+exit 0
+# python3 -u handler.py $1
