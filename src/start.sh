@@ -69,8 +69,8 @@ LLAMA_ARG_MODELS_MAX=1
 if [ -n "$LLAMA_ARG_HF_REPO" ]; then
     echo "start.sh: Using Model $LLAMA_ARG_HF_REPO"
 else
-    echo "start.sh: HF Repo not specified, setting to default ggml-org/gemma-4-26B-A4B-it-GGUF:Q8_0"
-    LLAMA_ARG_HF_REPO="ggml-org/gemma-4-26B-A4B-it-GGUF:Q8_0"
+    echo "start.sh: HF Repo not specified, setting to default ggml-org/gemma-4-26B-A4B-it-GGUF"
+    LLAMA_ARG_HF_REPO="ggml-org/gemma-4-26B-A4B-it-GGUF"
 fi
 
 # If $LLAMA_CACHE empty then set to runpod cache dir
