@@ -12,8 +12,12 @@
         "gpuCount": 1,
         "env": [
             {
-                "key": "LLAMA_SERVER_CMD_ARGS",
-                "value": "-hf ggml-org/gemma-4-E2B-it-GGUF:Q8_0"
+                "key": "LLAMA_ARG_HF_REPO",
+                "value": "ggml-org/gemma-4-E2B-it-GGUF:Q8_0"
+            },
+            {
+                "key": "LLAMA_CACHE",
+                "value": "/runpod-volume/huggingface-cache/hub"
             }
         ]
     }
