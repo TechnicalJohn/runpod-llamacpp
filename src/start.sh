@@ -33,6 +33,30 @@ echo "start.sh: Stopping existing llama-server instances (if any)..."
 LLAMA_ARG_PORT=3098
 LLAMA_ARG_MODELS_MAX=1
 
+# Make sure to set the Model line in Runpod to the general HuggingFace repo
+#    But then set the LLAMA_ARG_HF_REPO to the specific file in the HF repo
+
+# The following are the basic Environment variables for Runpod, 
+#   you can copy-paste the following into the Raw editor to get started:
+# LLAMA_ARG_HF_REPO=<name of the model with quant>
+# LLAMA_CACHE=/runpod-volume/huggingface-cache/hub
+# LLAMA_ARG_FLASH_ATTN=on
+
+# The following are other settings which may be useful
+# LLAMA_ARG_CTX_SIZE=<context size for the model>
+# LLAMA_ARG_N_PREDICT=<usually 8192, but this can help guard against looping>
+# LLAMA_ARG_LOG_VERBOSITY=<set to 4 to get more information, default is 3>
+
+# This is an example for unsloth Gemma4 26b MTP
+# LLAMA_ARG_HF_REPO=unsloth/gemma-4-26B-A4B-it-qat-GGUF:UD-Q4_K_XL
+# LLAMA_ARG_CTX_SIZE=131072
+# LLAMA_ARG_N_PREDICT=8192
+# LLAMA_CACHE=/runpod-volume/huggingface-cache/hub
+# LLAMA_ARG_SPEC_TYPE=draft-mtp
+# LLAMA_ARG_SPEC_DRAFT_N_MAX=4
+# LLAMA_ARG_FLASH_ATTN=on
+# LLAMA_ARG_LOG_VERBOSITY=4
+
 # If $LLAMA_ARG_HF_REPO empty then set to Gemma4 26B
 if [ -n "$LLAMA_ARG_HF_REPO" ]; then
     echo "start.sh: Using Model $LLAMA_ARG_HF_REPO"
@@ -53,8 +77,8 @@ fi
 if [ -n "$LLAMA_ARG_CTX" ]; then
     echo "start.sh: Using cache dir: $LLAMA_CACHE"
 else
-    echo "start.sh: Setting context to maximum 262144"
-    LLAMA_ARG_CTX=262144
+    echo "start.sh: Setting context to 65536"
+    LLAMA_ARG_CTX=65536
 fi
 
 echo "start.sh: Running /app/llama-server"
@@ -86,7 +110,7 @@ until check_server_is_running; do
     echo "start.sh: Checking if llama-server is done initializing... ${tries_so_far}/${MAX_TRIES}"
 
     if [[ $tries_so_far -ge $MAX_TRIES ]]; then
-        echo "start.sh: ERROR: llama-server didn't start within ${{MAX_TRIES}}."
+        echo "start.sh: ERROR: llama-server didn't start within ${MAX_TRIES}."
         exit 1
     fi
 
