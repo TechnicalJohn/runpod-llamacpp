@@ -16,48 +16,16 @@ cleanup() {
 
 CACHED_LLAMA_ARGS=""
 
-# find_cached_path() {
-#     local model_path
-#     model_path=$(python ./find_cached.py "$LLAMA_CACHED_MODEL" "$LLAMA_CACHED_GGUF_PATH")
-#     if [ $? -ne 0 ] || [ -z "$model_path" ]; then
-#         echo "start.sh: Error: Could not resolve cached model path. Check that LLAMA_CACHED_MODEL and LLAMA_CACHED_GGUF_PATH are correct and the model is fully cached on the network volume."
-#         exit 1
-#     fi
-#     CACHED_LLAMA_ARGS="-m $model_path"
-# }
-
-# check if $LLAMA_CACHED_MODEL is set and not empty
-# if [ -n "$LLAMA_CACHED_MODEL" ]; then
-#     echo "start.sh: Caching is enabled. Finding cached model path..."
-#     find_cached_path
-
-#     echo "start.sh: Using cached model with arguments: $CACHED_LLAMA_ARGS"
-# else
-#     echo "start.sh: WARNING: Caching is disabled. Please visit the inference-worker README and docs to learn more."
-# fi
-
-# # check if $LLAMA_SERVER_CMD_ARGS is set
-# if [ -z "$LLAMA_SERVER_CMD_ARGS" ]; then
-#     echo "start.sh: Warning: LLAMA_SERVER_CMD_ARGS is not set. Defaulting to -hf unsloth/gemma-3-270m-it-GGUF:IQ2_XXS --ctx-size 512 -ngl 999"
-#     LLAMA_SERVER_CMD_ARGS="-hf unsloth/gemma-3-270m-it-GGUF:IQ2_XXS --ctx-size 512 -ngl 999"
-# fi
-
-# # check if the substring --port is in LLAMA_SERVER_CMD_ARGS and if yes, raise an error:
-# if [[ "$LLAMA_SERVER_CMD_ARGS" == *"--port"* ]]; then
-#     echo "start.sh: Error: You must not define --port in LLAMA_SERVER_CMD_ARGS, as port 3098 is required."
-#     exit 1
-# fi
-
 # trap exit signals and call the cleanup function
 trap cleanup SIGINT SIGTERM
 
-# # kill any existing llama-server processes
-# echo "start.sh: Stopping existing llama-server instances (if any)..."
-# {
-#     pkill llama-server 2>/dev/null
-# } || {
-#     echo "start.sh: No llama-server running"
-# }
+# kill any existing llama-server processes
+echo "start.sh: Stopping existing llama-server instances (if any)..."
+{
+    pkill llama-server 2>/dev/null
+} || {
+    echo "start.sh: No llama-server running"
+}
 
 # we have a string with all the command line arguments in the env var LLAMA_SERVER_CMD_ARGS;
 # it contains a.e. "-hf modelname --ctx-size 4096 -ngl 999".
@@ -94,7 +62,7 @@ echo "start.sh: Running /app/llama-server"
 touch llama.server.log
 
 
-LD_LIBRARY_PATH=/app /app/llama-server 2>&1 | tee llama.server.log &
+LD_LIBRARY_PATH=/app /app/llama-server --no-warmup 2>&1 | tee llama.server.log &
 
 LLAMA_SERVER_PID=$! # store the process ID (PID) of the background command
 
