@@ -1,5 +1,6 @@
+ARG LLAMA_VERSION=v1.1.1
 # Use an official ggml-org/llama.cpp image as the base image
-FROM ghcr.io/ggml-org/llama.cpp:server-cuda13
+FROM ghcr.io/ggml-org/llama.cpp:server-cuda13-${LLAMA_VERSION}
 
 ENV PYTHONUNBUFFERED=1
 
