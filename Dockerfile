@@ -1,7 +1,7 @@
 # Set the version to pin for this commit
 ARG LLAMA_VERSION=b13209
 # Use an official ggml-org/llama.cpp image as the base image
-FROM ghcr.io/ggml-org/llama.cpp:server-cuda13-${LLAMA_VERSION}
+FROM ghcr.io/ggml-org/llama.cpp:server-cuda13
 
 ENV PYTHONUNBUFFERED=1
 
