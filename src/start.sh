@@ -31,7 +31,7 @@ echo "start.sh: Stopping existing llama-server instances (if any)..."
 # it contains a.e. "-hf modelname --ctx-size 4096 -ngl 999".
 
 LLAMA_ARG_PORT=3098
-LLAMA_ARG_MODELS_MAX=1
+# LLAMA_ARG_MODELS_MAX=1
 
 # Make sure to set the Model line in Runpod to the general HuggingFace repo
 #    But then set the LLAMA_ARG_HF_REPO to the specific file in the HF repo
@@ -58,35 +58,35 @@ LLAMA_ARG_MODELS_MAX=1
 # LLAMA_ARG_LOG_VERBOSITY=4
 
 # If $LLAMA_ARG_HF_REPO empty then set to Gemma4 26B
-if [ -n "$LLAMA_ARG_HF_REPO" ]; then
-    echo "start.sh: Using Model $LLAMA_ARG_HF_REPO"
-else
-    echo "start.sh: HF Repo not specified, setting to default ggml-org/gemma-4-26B-A4B-it-GGUF"
-    LLAMA_ARG_HF_REPO="ggml-org/gemma-4-26B-A4B-it-GGUF"
-fi
+# if [ -n "$LLAMA_ARG_HF_REPO" ]; then
+#     echo "start.sh: Using Model $LLAMA_ARG_HF_REPO"
+# else
+#     echo "start.sh: HF Repo not specified, setting to default ggml-org/gemma-4-26B-A4B-it-GGUF"
+#     LLAMA_ARG_HF_REPO="ggml-org/gemma-4-26B-A4B-it-GGUF"
+# fi
 
-# If $LLAMA_CACHE empty then set to runpod cache dir
-if [ -n "$LLAMA_CACHE" ]; then
-    echo "start.sh: Using cache dir: $LLAMA_CACHE"
-else
-    echo "start.sh: Setting cache dir to runpod default: /runpod-volume/huggingface-cache/hub"
-    LLAMA_CACHE="/runpod-volume/huggingface-cache/hub"
-fi
+# # If $LLAMA_CACHE empty then set to runpod cache dir
+# if [ -n "$LLAMA_CACHE" ]; then
+#     echo "start.sh: Using cache dir: $LLAMA_CACHE"
+# else
+#     echo "start.sh: Setting cache dir to runpod default: /runpod-volume/huggingface-cache/hub"
+#     LLAMA_CACHE="/runpod-volume/huggingface-cache/hub"
+# fi
 
-# If $LLAMA_ARG_CTX empty then set to maximum for default model
-if [ -n "$LLAMA_ARG_CTX" ]; then
-    echo "start.sh: Using cache dir: $LLAMA_CACHE"
-else
-    echo "start.sh: Setting context to 65536"
-    LLAMA_ARG_CTX=65536
-fi
+# # If $LLAMA_ARG_CTX empty then set to maximum for default model
+# if [ -n "$LLAMA_ARG_CTX" ]; then
+#     echo "start.sh: Using cache dir: $LLAMA_CACHE"
+# else
+#     echo "start.sh: Setting context to 65536"
+#     LLAMA_ARG_CTX=65536
+# fi
 
 echo "start.sh: Running /app/llama-server"
 
 touch llama.server.log
 
 
-LD_LIBRARY_PATH=/app /app/llama-server --no-warmup 2>&1 | tee llama.server.log &
+LD_LIBRARY_PATH=/app /app/llama-server 2>&1 | tee llama.server.log &
 
 LLAMA_SERVER_PID=$! # store the process ID (PID) of the background command
 
