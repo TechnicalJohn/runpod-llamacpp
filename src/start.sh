@@ -86,7 +86,7 @@ echo "start.sh: Running /app/llama-server"
 touch llama.server.log
 
 
-LD_LIBRARY_PATH=/app /app/llama-server 2>&1 | tee llama.server.log &
+LD_LIBRARY_PATH=/app /app/llama-server --no-warmup 2>&1 | tee llama.server.log &
 
 LLAMA_SERVER_PID=$! # store the process ID (PID) of the background command
 
